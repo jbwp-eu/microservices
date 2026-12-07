@@ -1,4 +1,13 @@
 apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: tickets-mongo-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests: { storage: 1Gi }
+---
+apiVersion: v1
 kind: Service
 metadata: { name: tickets-mongo }
 spec:
@@ -15,4 +24,10 @@ spec:
     metadata: { labels: { app: tickets-mongo } }
     spec:
       containers:
-        [{ name: mongo, image: mongo:7, ports: [{ containerPort: 27017 }] }]
+        - name: mongo
+          image: mongo:7
+          ports: [{ containerPort: 27017 }]
+          volumeMounts: [{ name: data, mountPath: /data/db }]
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: tickets-mongo-data }
