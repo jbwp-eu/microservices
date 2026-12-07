@@ -19,8 +19,8 @@ jobs:
         credentials_json: ${{ secrets.GCP_SA_KEY }}
     - uses: google-github-actions/get-gke-credentials@v2
       with:
-        cluster_name: gittix
-        location: us-central1
+        cluster_name: ticketing
+        location: europe-central2-a
     - uses: docker/login-action@v3
       with:
         username: ${{ secrets.DOCKER_USERNAME }}

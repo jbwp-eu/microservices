@@ -178,8 +178,21 @@ if (process.env.NODE_ENV !== "test") {
     const jsm = await jetstreamManager(nc);
     for (;;) {
       try {
-        await jsm.streams.info("ORDERS");
-        await jsm.streams.info("TICKETS");
+        for (const [name, subject] of [
+          ["TICKETS", "ticket.>"],
+          ["ORDERS", "order.>"],
+        ] as const) {
+          try {
+            await jsm.streams.info(name);
+          } catch {
+            await jsm.streams.add({
+              name,
+              subjects: [subject],
+              storage: "file",
+              retention: "limits",
+            });
+          }
+        }
         break;
       } catch {
         await new Promise((r) => setTimeout(r, 1000));

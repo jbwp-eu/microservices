@@ -17,8 +17,21 @@ const js = jetstream(nc);
 const jsm = await jetstreamManager(nc);
 for (;;) {
   try {
-    await jsm.streams.info("ORDERS");
-    await jsm.streams.info("EXPIRATION");
+    for (const [name, subject] of [
+      ["ORDERS", "order.>"],
+      ["EXPIRATION", "expiration.>"],
+    ] as const) {
+      try {
+        await jsm.streams.info(name);
+      } catch {
+        await jsm.streams.add({
+          name,
+          subjects: [subject],
+          storage: "file",
+          retention: "limits",
+        });
+      }
+    }
     break;
   } catch {
     await new Promise((r) => setTimeout(r, 1000));
