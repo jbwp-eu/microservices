@@ -116,7 +116,11 @@ app.post(
           statusCode: 400,
         }),
       );
-    if (t.orderId)
+    const taken = await Order.exists({
+      ticketId: t.id,
+      status: { $in: ["created", "awaiting:payment", "completed"] },
+    });
+    if (t.orderId || taken)
       return next(
         Object.assign(new Error("Ticket already reserved"), {
           statusCode: 400,
@@ -198,7 +202,6 @@ export async function completeOrder(data: { orderId?: string; id?: string }) {
   const o = await Order.findById(data.orderId || data.id);
   if (!o || o.status === "cancelled") return;
   o.status = "completed";
-  o.activeReservation = false;
   await o.save();
 }
 export async function cancelExpiredOrder(data: {

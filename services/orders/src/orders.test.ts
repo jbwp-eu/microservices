@@ -111,6 +111,29 @@ it("publishes cancellation and consumes payment and expiration events", async ()
   expect((await Order.findById(o2.id))?.status).toBe("completed");
 });
 
+it("refuses a ticket that was already bought even if the ticket copy has no order", async () => {
+  await applyTicketEvent({
+    id: "ticket4",
+    title: "Match",
+    price: 10,
+    userId: "seller",
+    version: 0,
+  });
+  const first = await request(app)
+    .post("/api/orders")
+    .set("Cookie", cookie("buyer"))
+    .send({ ticketId: "ticket4" });
+  expect(first.status).toBe(201);
+  await completeOrder({ id: first.body._id });
+  for (const buyer of ["buyer", "buyer2"]) {
+    const again = await request(app)
+      .post("/api/orders")
+      .set("Cookie", cookie(buyer))
+      .send({ ticketId: "ticket4" });
+    expect(again.status).toBe(400);
+  }
+});
+
 it("allows the owner to cancel and publishes order.cancelled", async () => {
   const events: any[] = [];
   setPublisher(async (s, d) => {
