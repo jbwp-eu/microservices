@@ -1,0 +1,15 @@
+name: deploy-infra-and-prod-ingress
+on:
+  push:
+    branches: [main]
+    paths: ["k8s/infra/**", "k8s/infra-prod/**"]
+jobs:
+  apply-infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: google-github-actions/auth@v2
+      with: {credentials_json: "${{ secrets.GCP_SA_KEY }}"}
+    - uses: google-github-actions/get-gke-credentials@v2
+      with: {cluster_name: gittix, location: us-central1}
+    - run: kubectl apply -k k8s/infra/ && kubectl apply -k k8s/infra-prod/

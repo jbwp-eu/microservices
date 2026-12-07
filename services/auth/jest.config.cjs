@@ -1,0 +1,1 @@
+module.exports={rootDir:'../..',preset:'ts-jest/presets/default-esm',testEnvironment:'node',testMatch:['<rootDir>/services/auth/**/*.test.ts'],extensionsToTreatAsEsm:['.ts'],moduleNameMapper:{'^(\\.{1,2}/.*)\\.js$':'$1'},transform:{'^.+\\.tsx?$':['ts-jest',{useESM:true,tsconfig:'<rootDir>/services/auth/tsconfig.json'}]}};

@@ -1,0 +1,20 @@
+services:
+  auth-mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+  tickets-mongo:
+    image: mongo:7
+    ports: ["27018:27017"]
+  orders-mongo:
+    image: mongo:7
+    ports: ["27019:27017"]
+  payments-mongo:
+    image: mongo:7
+    ports: ["27020:27017"]
+  nats:
+    image: nats:2-alpine
+    command: ["-js","-m","8222"]
+    ports: ["4222:4222","8222:8222"]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]

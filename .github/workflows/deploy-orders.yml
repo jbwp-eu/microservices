@@ -1,0 +1,43 @@
+name: deploy-orders
+on:
+  push:
+    branches: [main]
+    paths:
+      - "services/orders/**"
+      - "package.json"
+      - "package-lock.json"
+      - "k8s/services/orders.yaml"
+      - "common/**"
+      - "scripts/**"
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: google-github-actions/auth@v2
+      with:
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+    - uses: google-github-actions/get-gke-credentials@v2
+      with:
+        cluster_name: gittix
+        location: us-central1
+    - uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    - name: Build and push immutable SHA image and latest
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        SHA: ${{ github.sha }}
+      run: |
+        docker build -f services/orders/Dockerfile -t "$DOCKER_USERNAME/orders:$SHA" .
+        docker push "$DOCKER_USERNAME/orders:$SHA"
+        docker tag "$DOCKER_USERNAME/orders:$SHA" "$DOCKER_USERNAME/orders:latest"
+        docker push "$DOCKER_USERNAME/orders:latest"
+    - name: Apply manifest and pin the Deployment to this commit
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        SHA: ${{ github.sha }}
+      run: |
+        kubectl apply -f k8s/services/orders.yaml
+        kubectl set image deployment/orders orders="$DOCKER_USERNAME/orders:$SHA"

@@ -1,0 +1,24 @@
+{
+  "name": "@twoja-nazwa/common",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nats-io/jetstream": "^3.0.0",
+    "@nats-io/transport-node": "^3.0.0",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "express-validator": "^7.2.1"
+  }
+}

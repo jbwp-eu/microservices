@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: expiration }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: expiration } }
+  template:
+    metadata: { labels: { app: expiration } }
+    spec:
+      initContainers:
+        - name: wait-redis
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z redis-srv 6379; do sleep 2; done"]
+      containers:
+        - name: expiration
+          image: jarbocz/expiration:latest
+          ports: [{ containerPort: 3000 }]
+          env:
+            [
+              { name: NATS_URL, value: nats://nats-srv:4222 },
+              { name: REDIS_URL, value: redis://redis-srv:6379 },
+            ]

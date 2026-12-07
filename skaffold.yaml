@@ -1,0 +1,73 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: gittix
+build:
+  tagPolicy:
+    gitCommit: {}
+  local:
+    push: true
+  artifacts:
+  - image: jarbocz/auth
+    context: .
+    docker:
+      dockerfile: services/auth/Dockerfile.dev
+    sync:
+      manual:
+      - src: services/auth/src/**/*.ts
+        dest: /app
+  - image: jarbocz/tickets
+    context: .
+    docker:
+      dockerfile: services/tickets/Dockerfile.dev
+    sync:
+      manual:
+      - src: services/tickets/src/**/*.ts
+        dest: /app
+  - image: jarbocz/orders
+    context: .
+    docker:
+      dockerfile: services/orders/Dockerfile.dev
+    sync:
+      manual:
+      - src: services/orders/src/**/*.ts
+        dest: /app
+  - image: jarbocz/payments
+    context: .
+    docker:
+      dockerfile: services/payments/Dockerfile.dev
+    sync:
+      manual:
+      - src: services/payments/src/**/*.ts
+        dest: /app
+  - image: jarbocz/expiration
+    context: .
+    docker:
+      dockerfile: services/expiration/Dockerfile.dev
+    sync:
+      manual:
+      - src: services/expiration/src/**/*.ts
+        dest: /app
+  - image: jarbocz/streams
+    context: .
+    docker:
+      dockerfile: streams/Dockerfile
+
+  - image: jarbocz/client
+    context: .
+    docker:
+      dockerfile: client/Dockerfile.dev
+    sync:
+      manual:
+      - src: client/**/*.tsx
+        dest: /app
+manifests:
+  kustomize:
+    paths:
+    - k8s/infra
+    - k8s/infra-dev
+    - k8s/services
+profiles:
+- name: local
+  activation:
+  - command: dev

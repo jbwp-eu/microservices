@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.git
+coverage
+.env
+.env.*
+
+dist
+**/dist
+**/coverage
+client/.next
+client/node_modules

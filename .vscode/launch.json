@@ -1,0 +1,115 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "GitTix: Auth API",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:auth"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3001"
+      }
+    },
+    {
+      "name": "GitTix: Tickets API",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:tickets"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3002"
+      }
+    },
+    {
+      "name": "GitTix: Orders API",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:orders"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3003"
+      }
+    },
+    {
+      "name": "GitTix: Payments API",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:payments"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3004"
+      }
+    },
+    {
+      "name": "GitTix: Expiration worker",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:expiration"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3005"
+      }
+    },
+    {
+      "name": "GitTix: Next.js client",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:client"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      // "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PORT": "3000"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "GitTix: Local stack",
+      "configurations": [
+        "GitTix: Auth API",
+        "GitTix: Tickets API",
+        "GitTix: Orders API",
+        "GitTix: Payments API",
+        "GitTix: Expiration worker",
+        "GitTix: Next.js client"
+      ],
+      "preLaunchTask": "GitTix: Prepare local stack"
+    }
+  ]
+}
