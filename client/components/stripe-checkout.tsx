@@ -6,7 +6,18 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
+import { loadStripe, type Stripe } from "@stripe/stripe-js";
+
+const stripeByKey = new Map<string, Promise<Stripe | null>>();
+
+function stripeFor(publishableKey: string) {
+  const existing = stripeByKey.get(publishableKey);
+  if (existing) return existing;
+  const created = loadStripe(publishableKey);
+  stripeByKey.set(publishableKey, created);
+  return created;
+}
+
 function Checkout({ orderId }: { orderId: string }) {
   const stripe = useStripe(),
     elements = useElements();
@@ -58,7 +69,7 @@ export default function StripeCheckout({
   orderId: string;
   publishableKey: string;
 }) {
-  const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
+  const stripePromise = publishableKey ? stripeFor(publishableKey) : null;
   if (!stripePromise)
     return (
       <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
