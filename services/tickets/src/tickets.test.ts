@@ -110,3 +110,17 @@ it("reserves and releases a ticket from order events and refuses edits while res
   });
   expect((await Ticket.findById(t.id))?.orderId).toBeUndefined();
 });
+it("reserves a ticket edited after the order was placed and keeps the first order", async () => {
+  const t = await Ticket.create({
+    title: "Gig",
+    price: 20,
+    userId: "seller",
+    version: 3,
+  });
+  const ticket = { id: t.id, title: "Old", price: 10, userId: "seller", version: 0 };
+  await applyOrderCreated({ id: "order1", ticket });
+  await applyOrderCreated({ id: "order2", ticket });
+  const saved = await Ticket.findById(t.id);
+  expect(saved?.orderId).toBe("order1");
+  expect(saved?.version).toBe(4);
+});

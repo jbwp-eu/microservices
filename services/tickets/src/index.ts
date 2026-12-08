@@ -143,10 +143,9 @@ export async function applyOrderCreated(data: {
   ticket: TicketSnapshot;
 }) {
   const t = await Ticket.findById(data.ticket.id);
-  if (!t || t.version > data.ticket.version) return;
-  if (t.orderId && t.orderId !== data.id) return;
+  if (!t || t.orderId) return;
   t.orderId = data.id;
-  t.version = Math.max(t.version, data.ticket.version) + 1;
+  t.version += 1;
   await t.save();
   await publishEvent(Subjects.TicketUpdated, snapshot(t));
 }
